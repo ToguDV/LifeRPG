@@ -44,5 +44,17 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
+    /*
+      Editors and scripts that rewrite a file in place truncate it first. Vite
+      used to answer the invalidate while the file was still empty, cache the
+      empty module by its new mtime and then serve it to every reload: the
+      screen went blank with "does not provide an export named …" and only a
+      server restart cleared it, which is the "hot reload is dead, I have to
+      restart" report. `awaitWriteFinish` holds the event until the size is
+      stable, so the read sees the whole file.
+    */
+    watch: {
+      awaitWriteFinish: { stabilityThreshold: 80, pollInterval: 20 },
+    },
   },
 })

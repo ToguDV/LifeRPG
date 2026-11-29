@@ -57,6 +57,7 @@ pnpm build:desktop # NSIS (Windows) or AppImage + deb (Linux) into release/
 
 ## Traps
 
+- **Saves.** `server.watch.awaitWriteFinish` is load-bearing: a truncate-then-write save otherwise caches an empty module and only a restart clears it.
 - **Contrast `incomplete`: closed.** axe cannot compose textured backgrounds. The owner reviewed those nodes by hand in the 8 themes and accepted them on 2026-11-18. It is not pending: do not report it and do not propose measuring it again.
 - **Shared port 4317.** `playwright.config.ts` uses `reuseExistingServer`: two worktrees at once share a server and one audits the other's code. Change `PORT` or stop the other server.
 - **Font preload.** `index.html` preloads `alegreya-400-700` and `cinzel-400-700`; if you change the body font or rename the file, update the `href` or it will be downloaded twice.
