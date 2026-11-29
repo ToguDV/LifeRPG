@@ -23,6 +23,9 @@ if (!Element.prototype.scrollTo) {
   Element.prototype.scrollTo = vi.fn() as unknown as Element['scrollTo']
 }
 
+/* The router scrolls the window on every route change; jsdom logs, not scrolls. */
+window.scrollTo = vi.fn() as unknown as Window['scrollTo']
+
 /*
   `FileUploader` renders an image preview through an object URL. jsdom has no
   `URL.createObjectURL`, so the preview falls back to the icon without it.

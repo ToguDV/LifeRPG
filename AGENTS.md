@@ -25,7 +25,7 @@ pnpm build:desktop # NSIS (Windows) or AppImage + deb (Linux) into release/
 - `src/components/<Name>/` — one component per folder (`<Name>.tsx` + `.module.css`).
 - `src/styles/tokens/` — `primitives.css` (invariants) and `themes.css` (8 palettes + `--ui-*`).
 - `src/theme/` — `themes.ts` (the only theme list), provider and picker.
-- `src/lib/` — `useControllableState`, `useFloating`, `useDismiss`, `cx`, dates and formatting.
+- `src/lib/` — `useControllableState`, `useFloating`, `useDismiss`, `cx`, routing, dates and formatting.
 - `src/gallery/` — the gallery is the review surface at `/gallery`. Every demo sheet is a `Card size="lg"` with the component name in the `Badge` of the `kicker`.
 - `src/journal/` — the first official screen at `/`: task list and questline, stored in `localStorage`.
 - `src/settings/` and `src/updater/` — the `/settings` screen and the desktop update state, note and bridge types; `electron/preload.cjs` is the only bridge the renderer sees.

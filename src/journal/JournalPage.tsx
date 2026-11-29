@@ -2,6 +2,7 @@ import { Atmosphere } from '../components/Atmosphere/Atmosphere'
 import type { QuestRoute } from '../components/Questline/QuestRoutes'
 import type { Task } from '../components/TaskList/TaskRow'
 import { formatDate } from '../lib/format'
+import { Link } from '../lib/router'
 import { usePersistentState } from '../lib/usePersistentState'
 import { useToday } from '../lib/useToday'
 import { ThemePicker } from '../theme/ThemePicker'
@@ -55,17 +56,17 @@ export function JournalPage() {
       <div className={styles.content}>
         <header className={styles.topbar}>
           <div className={styles.topbarInner}>
-            <a className={styles.brand} href="/" aria-label="LifeRPG, journal">
+            <Link className={styles.brand} to="/" aria-label="LifeRPG, journal">
               <span className={styles.brandMark} aria-hidden="true">
                 <span className={styles.diamond} />
               </span>
               <span className={styles.brandName}>LifeRPG</span>
-            </a>
+            </Link>
 
             <div className={styles.topTools}>
               <nav className={styles.nav} aria-label="Main">
-                <a href="/gallery">Codex</a>
-                <a href="/settings">Settings</a>
+                <Link to="/gallery">Codex</Link>
+                <Link to="/settings">Settings</Link>
               </nav>
               <UpdateBadge />
               <ThemePicker />
@@ -106,7 +107,7 @@ export function JournalPage() {
 
         <footer className={styles.footer}>
           <span>Saved in this browser</span>
-          <a href="/gallery">Codex</a>
+          <Link to="/gallery">Codex</Link>
         </footer>
       </div>
     </div>

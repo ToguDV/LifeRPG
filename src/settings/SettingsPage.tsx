@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../components/Icon/Icon'
 import { ProgressBar } from '../components/ProgressBar/ProgressBar'
 import { Switch } from '../components/Switch/Switch'
 import { formatMoment } from '../lib/format'
+import { Link } from '../lib/router'
 import { ThemePicker } from '../theme/ThemePicker'
 import { UpdateBadge } from '../updater/UpdateBadge'
 import { useUpdater } from '../updater/UpdaterProvider'
@@ -92,17 +93,17 @@ export function SettingsPage() {
       <div className={styles.content}>
         <header className={styles.topbar}>
           <div className={styles.topbarInner}>
-            <a className={styles.brand} href="/" aria-label="LifeRPG, journal">
+            <Link className={styles.brand} to="/" aria-label="LifeRPG, journal">
               <span className={styles.brandMark} aria-hidden="true">
                 <span className={styles.diamond} />
               </span>
               <span className={styles.brandName}>LifeRPG</span>
-            </a>
+            </Link>
 
             <div className={styles.topTools}>
               <nav className={styles.nav} aria-label="Main">
-                <a href="/">Journal</a>
-                <a href="/gallery">Codex</a>
+                <Link to="/">Journal</Link>
+                <Link to="/gallery">Codex</Link>
               </nav>
               <UpdateBadge />
               <ThemePicker />
@@ -213,8 +214,8 @@ export function SettingsPage() {
         <footer className={styles.footer}>
           <span>Saved in this browser</span>
           <span className={styles.footerLinks}>
-            <a href="/">Journal</a>
-            <a href="/gallery">Codex</a>
+            <Link to="/">Journal</Link>
+            <Link to="/gallery">Codex</Link>
           </span>
         </footer>
       </div>

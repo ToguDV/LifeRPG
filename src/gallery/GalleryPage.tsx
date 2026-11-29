@@ -5,6 +5,7 @@ import { UpdateBadge } from '../updater/UpdateBadge'
 import type { SurfaceValue } from '../components/Surface/surface-context'
 import { Atmosphere } from '../components/Atmosphere/Atmosphere'
 import { cx } from '../lib/cx'
+import { Link } from '../lib/router'
 import { SECTIONS, type SectionId } from './sections'
 import { SectionHeading } from './Demo'
 import { ActionsSection } from './sections/ActionsSection'
@@ -104,8 +105,8 @@ export function GalleryPage() {
             </a>
 
             <nav className={styles.topLinks} aria-label="Main sections">
-              <a href="/">Journal</a>
-              <a href="/settings">Settings</a>
+              <Link to="/">Journal</Link>
+              <Link to="/settings">Settings</Link>
               {TOP_LINKS.map((link) => (
                 <a key={link.id} href={`#${link.id}`}>
                   {link.label}
@@ -225,7 +226,7 @@ export function GalleryPage() {
           <span className={styles.footerLine} aria-hidden="true" />
           <span>ink, ash, and wax</span>
           <span className={styles.diamond} aria-hidden="true" />
-          <a href="/">The journal</a>
+          <Link to="/">The journal</Link>
           <p className={styles.footerTech}>
             React 19 · TypeScript · CSS Modules · design tokens · local fonts
           </p>

@@ -158,6 +158,7 @@ LifeRPG/
   e2e/FINDINGS.md            open findings from the first pass
   src/
     App.tsx                  pathname switch: journal `/`, codex `/gallery`, settings `/settings`
+    lib/router.tsx           client-side routing (`usePath`, `navigate`, `Link`): no document reloads
     journal/                 first screen: tasks + questline, localStorage
     settings/                Settings screen: update switches and status
     updater/                 update state/provider, topbar note and the preload types
@@ -172,7 +173,7 @@ LifeRPG/
       GalleryPage.tsx        single page with index, themes and surfaces
       sections/              one section per component family
       Demo.tsx               grids, groups, rows and notes for the demos
-    lib/                     cx, controlled state, floating, dismiss, dates and formatting
+    lib/                     cx, controlled state, floating, dismiss, routing, dates and formatting
     styles/                  fonts, tokens, themes and base
     theme/                   metadata, provider and theme picker
 ```
