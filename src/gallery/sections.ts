@@ -85,8 +85,8 @@ export const SECTIONS = [
     number: '10',
     title: 'The journey',
     kicker: 'Route',
-    note: 'One path, several milestones, one goal.',
-    components: ['Questline', 'QuestNode', 'QuestTask'],
+    note: 'Several paths, each with its own milestones and its own goal.',
+    components: ['Questline', 'QuestRoute', 'QuestNode', 'QuestTask'],
   },
   {
     id: 'containers',

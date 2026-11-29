@@ -25,6 +25,17 @@ export interface QuestNode {
   tasks: QuestTask[]
 }
 
+/**
+ * A named chain of milestones. Routes are independent: the first milestone
+ * of one is not gated by the milestones of another, and deleting a route
+ * takes only its own milestones with it.
+ */
+export interface QuestRoute {
+  id: string
+  title: string
+  nodes: QuestNode[]
+}
+
 export type QuestNodeState = 'locked' | 'active' | 'complete' | 'overdue'
 export type QuestDeadlineTone = 'none' | 'done' | 'overdue' | 'today' | 'soon' | 'later'
 
@@ -170,7 +181,7 @@ export function getQuestDeadline(
 /** Ids for items created from the UI; no persistence layer to depend on. */
 let sequence = 0
 
-export function createQuestId(prefix: 'node' | 'task'): string {
+export function createQuestId(prefix: 'route' | 'node' | 'task'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `quest-${prefix}-${crypto.randomUUID()}`
   }

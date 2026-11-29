@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from 'react'
 import { cx } from '../../lib/cx'
 import { useControllableState } from '../../lib/useControllableState'
@@ -39,6 +40,7 @@ export type {
   QuestNode,
   QuestNodePatch,
   QuestNodeState,
+  QuestRoute,
   QuestTask,
 } from './questline-model'
 export { formatQuestNumber } from './questline-model'
@@ -57,6 +59,14 @@ export interface QuestlineProps {
   /** Title of a milestone created from the rail; the editor opens focused. */
   newNodeTitle?: string
   emptyState?: ReactNode
+  /**
+   * The route's own controls, rendered in the header beside the tally. A
+   * single route does not need them; the route stack uses this slot for its
+   * rename and delete actions.
+   */
+  headerActions?: ReactNode
+  /** Lets a route stack focus the add button after creating a route. */
+  addNodeButtonRef?: Ref<HTMLButtonElement>
   className?: string
 }
 
@@ -138,6 +148,8 @@ export function Questline({
   addNodeLabel = 'Add milestone',
   newNodeTitle = 'New milestone',
   emptyState,
+  headerActions,
+  addNodeButtonRef,
   className,
 }: QuestlineProps) {
   const baseId = `quest-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`
@@ -390,9 +402,14 @@ export function Questline({
     >
       <div className={styles.head}>
         {routeLabel ? <p className={styles.headLabel}>{routeLabel}</p> : <span />}
-        <p className={styles.headTally}>
-          {nodes.length ? `${nodeTally}${taskTally}` : 'No milestones yet'}
-        </p>
+        <div className={styles.headAside}>
+          <p className={styles.headTally}>
+            {nodes.length ? `${nodeTally}${taskTally}` : 'No milestones yet'}
+          </p>
+          {headerActions ? (
+            <div className={styles.headActions}>{headerActions}</div>
+          ) : null}
+        </div>
       </div>
 
       <QuestRail
@@ -437,6 +454,7 @@ export function Questline({
 
       <div className={styles.addRow} ref={addRowRef}>
         <Button
+          ref={addNodeButtonRef}
           variant="ghost"
           size="sm"
           iconLeft={<Icon name="plus" size="sm" />}

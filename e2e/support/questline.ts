@@ -14,6 +14,11 @@ export function questlineTriggers(page: Page): Locator {
   return questlineSection(page).locator('ol > li > button')
 }
 
+/** One block per route; a route with no milestones renders no rail. */
+export function questlineRoutes(page: Page): Locator {
+  return questlineSection(page).locator('[data-quest-route]')
+}
+
 export function questlinePanel(page: Page): Locator {
   /*
     The panel is now the sheet inside a centred dialog, portaled to the

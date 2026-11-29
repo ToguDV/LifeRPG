@@ -371,7 +371,12 @@
   --accent-panel: var(--bronze);
   --accent-panel-strong: color-mix(in srgb, var(--bronze-soft) 92%, var(--bone) 8%);
   --accent-paper: var(--chalk-rouge);
-  --accent-paper-strong: var(--crimson);
+  /*
+    Nord's paper is dark stock: a crimson “strong” accent is 2.46:1 on the
+    raised sheet. Half bone keeps the rose family and reaches 4.83:1, which
+    is what the 14 px active marker needs.
+  */
+  --accent-paper-strong: color-mix(in srgb, var(--crimson) 50%, var(--bone) 50%);
   --danger-panel: var(--vital-1);
   --danger-paper: var(--crimson);
   --success-panel: #a3be8c;

@@ -1,18 +1,18 @@
+import type { Dispatch, SetStateAction } from 'react'
 import { Badge } from '../components/Badge/Badge'
 import { Card } from '../components/Card/Card'
 import { EmptyState } from '../components/EmptyState/EmptyState'
-import { Questline } from '../components/Questline/Questline'
-import type { QuestNode } from '../components/Questline/Questline'
-import type { Dispatch, SetStateAction } from 'react'
+import type { QuestRoute } from '../components/Questline/QuestRoutes'
+import { QuestRoutes } from '../components/Questline/QuestRoutes'
 
 export interface QuestJournalProps {
-  nodes: QuestNode[]
-  setNodes: Dispatch<SetStateAction<QuestNode[]>>
+  routes: QuestRoute[]
+  setRoutes: Dispatch<SetStateAction<QuestRoute[]>>
   /** The catalogue shared with the daily list. */
   tagOptions: readonly string[]
 }
 
-export function QuestJournal({ nodes, setNodes, tagOptions }: QuestJournalProps) {
+export function QuestJournal({ routes, setRoutes, tagOptions }: QuestJournalProps) {
   return (
     <Card
       size="lg"
@@ -22,17 +22,23 @@ export function QuestJournal({ nodes, setNodes, tagOptions }: QuestJournalProps)
           Questline
         </Badge>
       }
-      title="The route"
+      title="The routes"
       folio="II"
     >
-      <Questline
-        nodes={nodes}
-        onChange={setNodes}
+      <QuestRoutes
+        routes={routes}
+        onChange={setRoutes}
         tagOptions={tagOptions}
-        label="The winter route"
+        addRouteLabel="Add route"
         addNodeLabel="Add milestone"
         newNodeTitle="New milestone"
-        emptyState={<EmptyState icon="scroll" title="No milestones yet" />}
+        emptyState={
+          <EmptyState
+            icon="scroll"
+            title="No routes yet"
+            description="Add a route and give the milestones somewhere to go."
+          />
+        }
       />
     </Card>
   )

@@ -2,7 +2,12 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { JournalPage } from '../src/journal/JournalPage'
-import { TASKS_KEY } from '../src/journal/journal-data'
+import {
+  MIGRATED_ROUTE_TITLE,
+  QUESTS_KEY,
+  ROUTES_KEY,
+  TASKS_KEY,
+} from '../src/journal/journal-data'
 import { ToastProvider } from '../src/components/Toast/Toast'
 import { ThemeProvider } from '../src/theme/ThemeProvider'
 import { UpdaterProvider } from '../src/updater/UpdaterProvider'
@@ -43,6 +48,41 @@ describe('JournalPage', () => {
     expect(
       screen.getByRole('button', { name: /The blind well/ }),
     ).toBeVisible()
+    expect(
+      screen.getByRole('list', { name: 'The southern road' }),
+    ).toBeVisible()
+  })
+
+  it('migrates a v1 milestone list into the first route and writes v2', () => {
+    window.localStorage.setItem(
+      QUESTS_KEY,
+      JSON.stringify([
+        {
+          id: 'old-well',
+          title: 'The blind well',
+          tasks: [
+            { id: 'old-lantern', title: 'Lower the lantern', done: false },
+          ],
+        },
+      ]),
+    )
+
+    renderJournal()
+
+    expect(
+      screen.getByRole('list', { name: MIGRATED_ROUTE_TITLE }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /The blind well/ }),
+    ).toBeVisible()
+    expect(JSON.parse(window.localStorage.getItem(ROUTES_KEY) ?? 'null')).toEqual([
+      expect.objectContaining({
+        title: MIGRATED_ROUTE_TITLE,
+        nodes: [
+          expect.objectContaining({ id: 'old-well', title: 'The blind well' }),
+        ],
+      }),
+    ])
   })
 
   it('adds a task, stores it and restores it on the next mount', async () => {

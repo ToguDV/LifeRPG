@@ -31,6 +31,7 @@ Details of the original pass and of the measured ratios: `git log -p e2e/FINDING
 | A11Y-07 | `color-contrast` of `Field`'s “opcional” label in Pergamino + Paper: 4.32:1 (`--ui-text-muted` on the sunken sheet). axe left it in `incomplete` — “background colour could not be determined due to a pseudo element”: the old 1 px margin rule ran through the card. The frame removed that pseudo-element and made the node measurable | Fixed: the light-paper muted ink moves from 30/70 to 20/80 (4.59:1 on the sunken sheet) |
 | UX-01 | The questline panel's deferred focus ran after an editor popover had already opened, focused the panel behind it and dismissed the new popover. Reproduced as an order-dependent jsdom failure | Fixed: the deferred focus only takes over when the active element is still the element that opened the panel, or the body |
 | UX-02 | `useFloating` treated `maxWidth` as the viewport budget: at 320 px a 460 px editor was clamped to 320 px, its `min-width`, and rendered at `x = -8` | Fixed: the width budget is the smaller of `maxWidth` and the viewport, minus padding. The journal suite asserts the editor box at 320 px and still measures no horizontal overflow |
+| A11Y-08 | `color-contrast` of the active milestone marker in Nord + Paper: 2.46:1 (`--crimson` on the raised sheet, 14 px). The gallery's only active milestone was overdue, so the second route's first milestone exposed it | Fixed: Nord's `--accent-paper-strong` is a 50/50 crimson/bone mix (4.83:1) |
 
 ---
 

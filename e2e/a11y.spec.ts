@@ -170,6 +170,48 @@ test.describe('open states', () => {
       )
     })
 
+    test(`route editor · ${surface.label}`, async ({ page }, testInfo) => {
+      await auditOpenState(
+        page,
+        testInfo,
+        surface,
+        'Route editor',
+        null,
+        async () => {
+          await page
+            .getByRole('button', {
+              name: 'Edit route “Journey of the Hollow Mark”',
+            })
+            .click()
+          await expect(
+            page.getByRole('dialog', { name: 'Edit route' }),
+          ).toBeVisible()
+        },
+      )
+    })
+
+    test(`route delete confirmation · ${surface.label}`, async ({
+      page,
+    }, testInfo) => {
+      await auditOpenState(
+        page,
+        testInfo,
+        surface,
+        'Route delete confirmation',
+        null,
+        async () => {
+          await page
+            .getByRole('button', {
+              name: 'Delete route “Journey of the Hollow Mark”',
+            })
+            .click()
+          await expect(
+            page.getByRole('dialog', { name: 'Delete route' }),
+          ).toBeVisible()
+        },
+      )
+    })
+
     test(`open Select · ${surface.label}`, async ({ page }, testInfo) => {
       await auditOpenState(
         page,

@@ -3,6 +3,7 @@ import { gotoGallery } from './support/gallery'
 import {
   openMilestone,
   questlinePanel,
+  questlineRoutes,
   questlineTriggers,
   settle,
 } from './support/questline'
@@ -161,27 +162,46 @@ test.describe('keyboard and focus', () => {
     expect(count).toBeGreaterThanOrEqual(6)
     expect(count).toBeLessThanOrEqual(8)
 
+    /* The demo is a stack of routes: every rail is measured on its own. */
+    const routes = questlineRoutes(page)
+    const routeCounts = await routes.evaluateAll((nodes) =>
+      nodes.map((node) => node.querySelectorAll('ol > li').length),
+    )
+    expect(routeCounts.length).toBeGreaterThan(1)
+    expect(routeCounts.reduce((sum, value) => sum + value, 0)).toBe(count)
+
     await openMilestone(page)
 
     /*
-      The trail is a decorative SVG measured by ResizeObserver. It has width
-      and height attributes; the icons do not, so the selector is unambiguous.
+      Each trail is a decorative SVG measured by ResizeObserver. They have
+      width and height attributes; the icons do not, so the selector is
+      unambiguous.
     */
-    const trail = page.locator('#questline svg[width][height]')
-    await expect(trail).toBeVisible()
-    const paths = trail.locator('path')
-    await expect(paths).toHaveCount(count - 1)
+    const trails = routes.locator('svg[width][height]')
+    await expect(trails).toHaveCount(routeCounts.length)
 
     const assertPathsHaveGeometry = async (label: string) => {
-      const geometry = await paths.evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute('d') ?? ''),
+      const geometry = await trails.evaluateAll((svgs) =>
+        svgs.map((svg) =>
+          Array.from(svg.querySelectorAll('path')).map(
+            (path) => path.getAttribute('d') ?? '',
+          ),
+        ),
       )
-      expect(geometry, `${label}: path count`).toHaveLength(count - 1)
-      geometry.forEach((d, index) => {
+      expect(geometry, `${label}: route count`).toHaveLength(
+        routeCounts.length,
+      )
+      geometry.forEach((paths, routeIndex) => {
         expect(
-          d.trim().length,
-          `${label}: path ${index} has an empty d attribute`,
-        ).toBeGreaterThan(0)
+          paths,
+          `${label}: route ${routeIndex + 1} path count`,
+        ).toHaveLength(routeCounts[routeIndex] - 1)
+        paths.forEach((d, pathIndex) => {
+          expect(
+            d.trim().length,
+            `${label}: route ${routeIndex + 1}, path ${pathIndex} has an empty d attribute`,
+          ).toBeGreaterThan(0)
+        })
       })
     }
 
@@ -194,7 +214,7 @@ test.describe('keyboard and focus', () => {
     */
     await page.setViewportSize({ width: 320, height: 900 })
     await settle(page)
-    await expect(trail).toBeVisible()
+    await expect(trails).toHaveCount(routeCounts.length)
     await assertPathsHaveGeometry('320px')
   })
 })

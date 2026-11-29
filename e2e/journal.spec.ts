@@ -107,6 +107,50 @@ test.describe('journal · layout and state', () => {
     }
   })
 
+  test('routes stack, survive a reload and can be renamed and deleted', async ({
+    page,
+  }) => {
+    await gotoJournal(page)
+
+    /* The seed ships two routes, each with its own rail. */
+    await expect(
+      page.getByRole('list', { name: 'The winter route' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('list', { name: 'The southern road' }),
+    ).toBeVisible()
+
+    await page.getByRole('button', { name: 'Add route' }).click()
+    const create = page.getByRole('dialog', { name: 'New route' })
+    await expect(create).toBeVisible()
+    await create.getByRole('textbox', { name: 'Route name' }).fill('The high pass')
+    await create.getByRole('button', { name: 'Create route' }).click()
+    await expect(page.getByText('The high pass', { exact: true })).toBeVisible()
+
+    await page
+      .getByRole('button', { name: 'Edit route “The high pass”' })
+      .click()
+    const rename = page.getByRole('dialog', { name: 'Edit route' })
+    await rename.getByRole('textbox', { name: 'Route name' }).fill('The high road')
+    await rename.getByRole('button', { name: 'Save route' }).click()
+    await expect(page.getByText('The high road', { exact: true })).toBeVisible()
+
+    await page.reload()
+    await expect(page.locator('main#content')).toBeVisible()
+    await expect(page.getByText('The high road', { exact: true })).toBeVisible()
+
+    await page
+      .getByRole('button', { name: 'Delete route “The high road”' })
+      .click()
+    const confirm = page.getByRole('dialog', { name: 'Delete route' })
+    await expect(confirm).toContainText('Delete “The high road”')
+    await confirm.getByRole('button', { name: 'Yes, delete the route' }).click()
+    await expect(page.getByText('The high road', { exact: true })).toHaveCount(0)
+    await expect(
+      page.getByRole('list', { name: 'The winter route' }),
+    ).toBeVisible()
+  })
+
   test('a task survives a reload and keeps its checked state', async ({ page }) => {
     await gotoJournal(page)
 

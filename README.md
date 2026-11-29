@@ -10,7 +10,7 @@ The visual starting point is the static mockup **The Long Winter — Journal of 
 
 LifeRPG is a journal, not a backlog. The player writes real tasks, gives them a place on a route, completes them and watches the journal record the progress: the route inks in, milestones unlock and experience accumulates. The game is a reading layer over real work — the task stays the unit of work, and the journal has to be a good task journal before it is a good game.
 
-The UI already contains the pieces this loop needs: `Questline` for milestones and their tasks, `TaskList` for the daily list, `ProgressBar` for meters, `Card` and `Surface` for the materials, and `Toast` for notices. The journal at `/` composes `TaskList` and `Questline`; the XP economy and the application layer (backend, accounts, sync) are still to be designed. [`PRODUCT.md`](PRODUCT.md) explains the pillars, the loop and what is still open.
+The UI already contains the pieces this loop needs: `Questline` for milestones and their tasks, `QuestRoutes` for stacking named chains, `TaskList` for the daily list, `ProgressBar` for meters, `Card` and `Surface` for the materials, and `Toast` for notices. The journal at `/` composes `TaskList` and `QuestRoutes`; the XP economy and the application layer (backend, accounts, sync) are still to be designed. [`PRODUCT.md`](PRODUCT.md) explains the pillars, the loop and what is still open.
 
 ## Getting started
 
@@ -71,7 +71,7 @@ The gallery is the review surface of the UI planning phase: a single page with e
 - **Containers**: `Card` with three heights (card, folio, page), paper ornaments (stacked, aged sheets, a ruled frame inside the edge and wax seal) and, on paper, the title on a wax ribbon that crosses the top edge.
 - **Task composites**: TaskRow, TaskList, EmptyState and a closing demo “The journal at work” that uses everything together. A row opens a centred editor over a blurred page — title, labels from the shared catalogue and description — without pushing the list; the questline tasks reuse the same form. Rows can be dragged from anywhere, by pointer, with a floating slip and an animated gap; the arrow keys on the grip do the same from the keyboard, and the journal stores the order in `localStorage`.
 - **The tag field**: `TagField` lists every label in use across the daily list and the route; a new tag joins the catalogue when the task is saved.
-- **The journey**: `Questline` chains milestones with tasks and a deadline; the trail inks in when a milestone is completed and the line stays connected when the rail wraps. Milestones and tasks are created, edited and deleted in place.
+- **The journey**: `QuestRoutes` stacks named routes, each a `Questline` of milestones with tasks and a deadline; the trail inks in when a milestone is completed and the line stays connected when the rail wraps. Routes are created, renamed and deleted from the stack, and each keeps its own chain. Milestones and tasks are created, edited and deleted in place.
 
 Everything is interactive: type, filter, open calendars and wheels, drop files, check tasks, reorder them, edit and delete, switch themes and toggle paper/panel.
 
@@ -121,7 +121,8 @@ No component and no `index.html` needs touching: the boot script is generated fr
 - `TaskList` reordering does not depend on dragging: the grip takes focus and `ArrowUp`/`ArrowDown` move the row, with the new position announced in a `status` region.
 - Focus is visible and returned to the trigger on closing with `Escape`; the task editor dialog returns it to the pencil on save or cancel.
 - Closing on click outside and on loss of focus.
-- `Questline` derives locking and overdue from the state of the tasks; locked milestones open so the list can be prepared, but their checkboxes are disabled. Completing a milestone is announced in a `status` region.
+- `Questline` derives locking and overdue from the state of the tasks; locked milestones open so the list can be prepared, but their checkboxes are disabled. Completing a milestone is announced in a `status` region. Routes are independent: a route's chain never gates another route's first milestone.
+- The journal stores the route stack under `liferpg-journal-quests-v2`. A v1 journal (`liferpg-journal-quests-v1`, one flat milestone list) is migrated on the first read into a single route titled “The winter route”; the old key is left untouched.
 - `prefers-reduced-motion` disables animations and transitions.
 - `pnpm test:e2e` audits the whole gallery with axe-core (WCAG 2.0/2.1 A and AA + best practices) across the **8 themes × 2 surfaces**, plus the `Questline` panel, editor and delete confirmation and the Select, Combobox and DatePicker popovers. Open states are compared against the previous state so that an inherited finding does not hide the one the overlay introduces.
 - **Findings from the first hands-on run** (all fixed; the log with selectors and ratios is in [`e2e/FINDINGS.md`](e2e/FINDINGS.md)): `label-content-name-mismatch` in the three areas of `FileUploader` (the accessible name was the field label and did not contain the visible text of the area); contrast of the `Questline` overdue marker on panel in Parchment, Nord and Gruvbox; contrast of the active index number in Nord (4.42:1); `Questline` panel text on paper in Parchment (4.18–4.2:1); delete button on panel (4.02:1). The `DatePicker` kept the known finding from `REVISION.md` §3 in the day cells until the day name dropped the zero padding.
@@ -181,7 +182,7 @@ LifeRPG/
 - **DatePicker / TimePicker** are our own implementations: there is no `input type="date"` and no calendar dependency. The calendar starts on Monday and honours `min`, `max` and disabled dates. The time wheel works in configurable steps.
 - **FileUploader** validates type and size, supports drag and drop, shows image thumbnails and a file list. It uploads nothing to a server: the demo is 100% local.
 - **Toast** is an in-memory demo; notices stack, pause on hover and while keyboard focus is inside, and close by themselves.
-- **Questline** stores no locked state: it is derived from the tasks. The deadline lives on the milestone (`deadline` as `YYYY-MM-DD`), not on the task. The trail is a decorative SVG measured in the browser; jsdom does not paint it, so its continuity is checked by hand.
+- **Questline** stores no locked state: it is derived from the tasks, and each route derives its own. The deadline lives on the milestone (`deadline` as `YYYY-MM-DD`), not on the task. The trail is a decorative SVG measured in the browser; jsdom does not paint it, so its continuity is checked by hand.
 - The original mockup is still in `design/mockup.html`, with `design/fonts/local.css` pointing at the families the mockup keeps for itself, all of them under `design/fonts/` except `cinzel-400-700.woff2`.
 
 ## Design documentation

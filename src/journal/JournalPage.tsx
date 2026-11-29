@@ -1,5 +1,5 @@
 import { Atmosphere } from '../components/Atmosphere/Atmosphere'
-import type { QuestNode } from '../components/Questline/Questline'
+import type { QuestRoute } from '../components/Questline/QuestRoutes'
 import type { Task } from '../components/TaskList/TaskRow'
 import { formatDate } from '../lib/format'
 import { usePersistentState } from '../lib/usePersistentState'
@@ -9,12 +9,13 @@ import { UpdateBadge } from '../updater/UpdateBadge'
 import { QuestJournal } from './QuestJournal'
 import { TaskJournal } from './TaskJournal'
 import {
-  QUESTS_KEY,
+  ROUTES_KEY,
   TASKS_KEY,
   collectTags,
-  parseNodes,
+  parseRoutes,
   parseTasks,
-  seedNodes,
+  readLegacyRoutes,
+  seedRoutes,
   seedTasks,
 } from './journal-data'
 import styles from './JournalPage.module.css'
@@ -32,12 +33,16 @@ export function JournalPage() {
     seedTasks,
     parseTasks,
   )
-  const [nodes, setNodes] = usePersistentState<QuestNode[]>(
-    QUESTS_KEY,
-    seedNodes,
-    parseNodes,
+  const [routes, setRoutes] = usePersistentState<QuestRoute[]>(
+    ROUTES_KEY,
+    /* A journal written before routes existed becomes its first route. */
+    () => readLegacyRoutes() ?? seedRoutes(),
+    parseRoutes,
   )
-  const tagOptions = collectTags(tasks, nodes)
+  const tagOptions = collectTags(
+    tasks,
+    routes.flatMap((route) => route.nodes),
+  )
 
   return (
     <div className={styles.page} id="top">
@@ -91,8 +96,8 @@ export function JournalPage() {
                 Questline
               </h2>
               <QuestJournal
-                nodes={nodes}
-                setNodes={setNodes}
+                routes={routes}
+                setRoutes={setRoutes}
                 tagOptions={tagOptions}
               />
             </section>

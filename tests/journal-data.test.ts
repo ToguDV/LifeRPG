@@ -1,17 +1,28 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  MIGRATED_ROUTE_ID,
+  MIGRATED_ROUTE_TITLE,
   QUESTS_KEY,
+  ROUTES_KEY,
   TASKS_KEY,
   collectTags,
   parseNodes,
+  parseRoutes,
   parseTasks,
+  readLegacyRoutes,
+  seedRoutes,
 } from '../src/journal/journal-data'
 
+beforeEach(() => {
+  window.localStorage.clear()
+})
+
 describe('journal storage keys', () => {
-  it('keeps the two journals on their own versioned keys', () => {
+  it('keeps every journal on its own versioned key', () => {
     expect(TASKS_KEY).toBe('liferpg-journal-tasks-v1')
     expect(QUESTS_KEY).toBe('liferpg-journal-quests-v1')
-    expect(TASKS_KEY).not.toBe(QUESTS_KEY)
+    expect(ROUTES_KEY).toBe('liferpg-journal-quests-v2')
+    expect(new Set([TASKS_KEY, QUESTS_KEY, ROUTES_KEY]).size).toBe(3)
   })
 })
 
@@ -147,6 +158,130 @@ describe('parseTasks', () => {
     ])
 
     expect(tasks).toEqual([{ id: 'a', title: 'First', done: false }])
+  })
+})
+
+describe('parseRoutes', () => {
+  it('rejects only a payload that is not an array', () => {
+    expect(parseRoutes(null)).toBeNull()
+    expect(parseRoutes(undefined)).toBeNull()
+    expect(parseRoutes('[]')).toBeNull()
+    expect(parseRoutes({ routes: [] })).toBeNull()
+  })
+
+  it('accepts an empty stack and a route without milestones', () => {
+    expect(parseRoutes([])).toEqual([])
+    expect(
+      parseRoutes([{ id: 'south', title: 'The southern road', nodes: [] }]),
+    ).toEqual([
+      { id: 'south', title: 'The southern road', nodes: [] },
+    ])
+  })
+
+  it('salvages the valid routes and skips the rest', () => {
+    const routes = parseRoutes([
+      {
+        id: 'winter',
+        title: 'The winter route',
+        nodes: [
+          {
+            id: 'well',
+            title: 'The well',
+            tasks: [
+              { id: 'lantern', title: 'Lower the lantern', done: false },
+            ],
+          },
+        ],
+      },
+      { id: '', title: 'No id', nodes: [] },
+      { id: 'north', title: 'No nodes' },
+      { id: 'winter', title: 'A second winter', nodes: [] },
+      { title: 'No id either', nodes: [] },
+    ])
+
+    expect(routes).toEqual([
+      {
+        id: 'winter',
+        title: 'The winter route',
+        nodes: [
+          {
+            id: 'well',
+            title: 'The well',
+            tasks: [
+              { id: 'lantern', title: 'Lower the lantern', done: false },
+            ],
+          },
+        ],
+      },
+    ])
+  })
+})
+
+describe('readLegacyRoutes', () => {
+  it('returns null when there is no v1 journal', () => {
+    expect(readLegacyRoutes()).toBeNull()
+  })
+
+  it('wraps the v1 milestone list in one named route', () => {
+    window.localStorage.setItem(
+      QUESTS_KEY,
+      JSON.stringify([
+        {
+          id: 'well',
+          title: 'The well',
+          tasks: [{ id: 'lantern', title: 'Lower the lantern', done: false }],
+        },
+      ]),
+    )
+
+    expect(readLegacyRoutes()).toEqual([
+      {
+        id: MIGRATED_ROUTE_ID,
+        title: MIGRATED_ROUTE_TITLE,
+        nodes: [
+          {
+            id: 'well',
+            title: 'The well',
+            tasks: [
+              { id: 'lantern', title: 'Lower the lantern', done: false },
+            ],
+          },
+        ],
+      },
+    ])
+  })
+
+  it('keeps an empty v1 journal instead of reseeding it', () => {
+    window.localStorage.setItem(QUESTS_KEY, '[]')
+
+    expect(readLegacyRoutes()).toEqual([
+      { id: MIGRATED_ROUTE_ID, title: MIGRATED_ROUTE_TITLE, nodes: [] },
+    ])
+  })
+
+  it('ignores a corrupt or unreadable v1 payload', () => {
+    window.localStorage.setItem(QUESTS_KEY, '{ not json')
+    expect(readLegacyRoutes()).toBeNull()
+
+    window.localStorage.setItem(QUESTS_KEY, JSON.stringify({ nodes: [] }))
+    expect(readLegacyRoutes()).toBeNull()
+  })
+})
+
+describe('seedRoutes', () => {
+  it('starts with two independent routes and keeps their ids apart', () => {
+    const routes = seedRoutes()
+
+    expect(routes.map((route) => route.title)).toEqual([
+      'The winter route',
+      'The southern road',
+    ])
+    expect(routes.every((route) => route.nodes.length > 0)).toBe(true)
+
+    const nodeIds = routes.flatMap((route) =>
+      route.nodes.map((node) => node.id),
+    )
+    expect(new Set(nodeIds).size).toBe(nodeIds.length)
   })
 })
 
