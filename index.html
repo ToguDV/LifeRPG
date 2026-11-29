@@ -34,17 +34,24 @@
     <script>
       // Apply the saved palette before first paint to avoid a flash of parchment.
       // The manifest is generated from `src/theme/themes.ts` by vite.config.ts.
+      // The desk is painted inline for the same reason: until the stylesheets
+      // arrive the canvas would otherwise be the browser's white.
       try {
         var manifest = __THEME_MANIFEST__
         var key = localStorage.getItem(manifest.storageKey)
         var themes = manifest.themes
+        var paper = manifest.fallback[0]
+        var desk = manifest.fallback[1]
         for (var i = 0; i < themes.length; i += 1) {
           if (themes[i][0] === key) {
             document.documentElement.setAttribute('data-theme', themes[i][0])
-            document.documentElement.setAttribute('data-paper', themes[i][1])
+            paper = themes[i][1]
+            desk = themes[i][2]
             break
           }
         }
+        document.documentElement.setAttribute('data-paper', paper)
+        document.documentElement.style.backgroundColor = desk
       } catch (error) {}
     </script>
   </head>

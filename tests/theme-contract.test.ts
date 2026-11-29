@@ -111,8 +111,7 @@ describe('theme contract', () => {
     }
   })
 
-  it('keeps every picker swatch equal to the token it names', () => {
-    const claimed = new Map<string, string[]>()
+  it('keeps every picker swatch equal to the token it names', () => {    const claimed = new Map<string, string[]>()
     const rows = fs
       .readFileSync(`${SRC}theme/themes.ts`, 'utf8')
       .matchAll(/key: '([a-z]+)',[\s\S]*?\/\/ ([^\n]+)\n\s*swatches: /g)
@@ -128,6 +127,19 @@ describe('theme contract', () => {
         tokens.map((token) => valueIn(body, token)),
         `${theme.key} swatches`,
       ).toEqual([...theme.swatches])
+    }
+  })
+
+  /*
+    `desk` is painted by the boot script before any stylesheet exists, so it
+    cannot be read from CSS at runtime: the copy has to be checked instead.
+    It is `--stone-1`, which is what `--ui-desk` resolves to in every palette.
+  */
+  it('keeps the boot script’s desk colour equal to --ui-desk', () => {
+    for (const theme of THEMES) {
+      expect(valueIn(palettes.get(theme.key) ?? '', '--stone-1'), theme.key).toBe(
+        theme.desk,
+      )
     }
   })
 })

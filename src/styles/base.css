@@ -13,6 +13,12 @@ html {
   color-scheme: dark;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /*
+    The canvas the page lies on. The boot script paints the same colour inline
+    before the stylesheets arrive; this keeps it when they do, and keeps the
+    overscroll area off the browser's white.
+  */
+  background-color: var(--ui-desk);
 }
 
 /*

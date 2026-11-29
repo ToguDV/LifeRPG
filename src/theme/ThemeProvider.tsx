@@ -47,6 +47,8 @@ function writeThemeAttributes(key: ThemeKey) {
   const root = document.documentElement
   root.setAttribute('data-theme', definition.key)
   root.setAttribute('data-paper', definition.paper)
+  /* Pairs with the boot script in `index.html`: the canvas under the page. */
+  root.style.backgroundColor = definition.desk
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

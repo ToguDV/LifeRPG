@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { THEMES, THEME_STORAGE_KEY } from './src/theme/themes'
+import { DEFAULT_THEME, THEMES, THEME_STORAGE_KEY, getTheme } from './src/theme/themes'
 
 /*
   The boot script in `index.html` runs before any module and cannot import
@@ -11,9 +11,11 @@ import { THEMES, THEME_STORAGE_KEY } from './src/theme/themes'
 const THEME_MANIFEST_MARKER = '__THEME_MANIFEST__'
 
 function themeManifestPlugin(): Plugin {
+  const fallback = getTheme(DEFAULT_THEME)
   const manifest = JSON.stringify({
     storageKey: THEME_STORAGE_KEY,
-    themes: THEMES.map((theme) => [theme.key, theme.paper]),
+    fallback: [fallback.paper, fallback.desk],
+    themes: THEMES.map((theme) => [theme.key, theme.paper, theme.desk]),
   }).replace(/</g, '\\u003c')
 
   return {
