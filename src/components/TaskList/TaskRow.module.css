@@ -9,6 +9,16 @@
   transition:
     background-color var(--duration-fast) var(--ease-out),
     transform var(--duration-base) var(--ease-out);
+  /*
+    A paint boundary, not decoration. Checking a task animates `transform` on
+    the box and the tick, and Chromium composites the layers those animations
+    overlap. Without a boundary here one of them is the sheet the row sits on:
+    while the animation runs the paper is re-rastered with its ink un-snapped,
+    so the card's frame and the kicker badge read a shade lighter and blink on
+    every toggle. Clipped to the row, the animation cannot dirty the sheet.
+    The rings reach 4 px into a padding of 8 px, so nothing is cut.
+  */
+  contain: paint;
 }
 
 /* The grip takes the first column only when the list can be reordered. */
