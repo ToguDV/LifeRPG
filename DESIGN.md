@@ -368,7 +368,7 @@ There are no “neon” shadows and no glassmorphism. Depth comes from layers, b
 - Main easing: `cubic-bezier(.2,.8,.25,1)`.
 - Only what communicates state is animated: menu opening, chevron change, spinner, toast, button hover.
 - There are no card entrance animations and no parallax.
-- `prefers-reduced-motion` takes all durations to 0 and stops motes/spinner.
+- `prefers-reduced-motion` takes all durations to 0 and stops the spinner.
 - Theme switching disables transitions for two frames to prevent every colour from being interpolated.
 
 ---

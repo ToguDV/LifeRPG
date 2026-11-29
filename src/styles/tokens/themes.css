@@ -760,7 +760,7 @@
   --ui-desk-1: var(--stone-1);
   --ui-desk-2: var(--stone-2);
   --ui-desk: var(--ui-desk-1);
-  /* pale light: the canopy glow, the drifting motes and the drawn map */
+  /* pale light: the canopy glow and the drawn map */
   --ui-desk-halo: var(--bone);
   /* warm lamplight falling from the top corners */
   --ui-desk-lamp: var(--bronze);

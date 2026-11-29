@@ -34,11 +34,6 @@ export function Atmosphere() {
           <path d="M1240 110c9 50 39 79 88 88-49 9-79 38-88 88-9-50-39-79-88-88 49-9 79-38 88-88Z" />
         </g>
       </svg>
-      <div className={styles.motes}>
-        {Array.from({ length: 10 }, (_, index) => (
-          <i key={index} />
-        ))}
-      </div>
     </div>
   )
 }
