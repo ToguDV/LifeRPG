@@ -31,14 +31,32 @@ import styles from './TaskList.module.css'
   stray pixel.
 */
 const DRAG_THRESHOLD = 4
+/*
+  How much of the neighbouring row the floating slip has to cover before the
+  rows trade places, as a fraction of the row's height. Measured on the slip
+  instead of the pointer on purpose: the slip is what the eye follows, and a
+  pointer threshold would charge a long carry to whoever grabs a row near its
+  top and a short one near its bottom. Two fifths of a row uncovered is the
+  point where the neighbour has clearly lost its place.
+*/
+const DROP_OVERLAP = 0.4
+/*
+  A change of mind is a retreat of this many pixels. Without it, one pixel
+  against the last direction would re-read the drop zone from the other edge
+  and undo the move the pointer has just made.
+*/
+const REVERSAL = 12
 /* How close to the viewport edge a drag scrolls the page, and by how much. */
 const SCROLL_EDGE = 64
 const SCROLL_STEP = 12
 
 interface Slot {
   id: string
-  /* The row's midpoint in document coordinates: stable while the page scrolls. */
-  midpoint: number
+  /* The row's edges in document coordinates: stable while the page scrolls. */
+  top: number
+  bottom: number
+  /* How deep the slip must reach into the row: `DROP_OVERLAP` of its height. */
+  zone: number
 }
 
 interface DragSession {
@@ -52,9 +70,14 @@ interface DragSession {
   /* Horizontal geometry is fixed: the slip rides up and down, not sideways. */
   left: number
   width: number
+  height: number
   offsetY: number
   /* The original layout, captured before the preview moves anything. */
   slots: Slot[]
+  /* Which way the pointer is going: `1` down, `-1` up. */
+  direction: 1 | -1
+  /* The furthest point reached that way, so a retreat is measured from it. */
+  turnY: number
 }
 
 interface DropTarget {
@@ -240,9 +263,12 @@ export function TaskList({
       const id = row.dataset.taskId
       if (!id) continue
       const rect = row.getBoundingClientRect()
+      const top = rect.top + window.scrollY
       slots.push({
         id,
-        midpoint: rect.top + rect.height / 2 + window.scrollY,
+        top,
+        bottom: top + rect.height,
+        zone: rect.height * DROP_OVERLAP,
       })
     }
     return slots
@@ -253,12 +279,41 @@ export function TaskList({
     pointerY: number,
   ): DropTarget | null => {
     let target: DropTarget | null = null
+    const descending = drag.direction > 0
+    const slipTop = pointerY - drag.offsetY
+    /*
+      The slip's leading edge is its bottom going down and its top going up,
+      and the row it meets leads with the opposite edge; the slip has to cover
+      `DROP_OVERLAP` of it before the two trade places. The first row no longer
+      covered is the one the task goes before, in both directions.
+    */
+    const leading = descending ? slipTop + drag.height : slipTop
     for (const slot of drag.slots) {
       if (slot.id === drag.id) continue
-      if (pointerY < slot.midpoint) return { id: slot.id, side: 'before' }
+      const edge = descending
+        ? slot.top + slot.zone
+        : slot.bottom - slot.zone
+      if (leading < edge) return { id: slot.id, side: 'before' }
       target = { id: slot.id, side: 'after' }
     }
     return target
+  }
+
+  /**
+   * Reads the vertical direction of the gesture. Extending the current way
+   * moves the reference point; only a retreat of `REVERSAL` pixels turns the
+   * gesture around, which is what keeps a jiggle from undoing a swap.
+   */
+  const trackDirection = (drag: DragSession, y: number) => {
+    const delta = y - drag.turnY
+    if (!delta) return
+    if ((delta > 0 ? 1 : -1) === drag.direction) {
+      drag.turnY = y
+      return
+    }
+    if (Math.abs(delta) < REVERSAL) return
+    drag.direction = drag.direction === 1 ? -1 : 1
+    drag.turnY = y
   }
 
   /*
@@ -322,6 +377,7 @@ export function TaskList({
       }
 
       const current = previewOrderRef.current ?? order
+      trackDirection(drag, event.clientY)
       const target = findSlotTarget(drag, event.clientY + window.scrollY)
       const next = target
         ? moveBeside(current, drag.id, target.id, target.side)
@@ -409,8 +465,11 @@ export function TaskList({
       moved: false,
       left: rect.left,
       width: rect.width,
+      height: rect.height,
       offsetY: event.clientY - rect.top,
       slots: measureSlots(),
+      direction: 1,
+      turnY: event.clientY,
     }
     attachWindowListeners()
   }

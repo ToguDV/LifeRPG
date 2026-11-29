@@ -48,9 +48,15 @@ async function dragTask(
 
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
+  /*
+    The slip has to cover part of the row before it takes its slot, and it is
+    the slip's centre that decides (a few pixels in the way it travels). These
+    two points sit well clear of that boundary: just above the target's top
+    edge, and its middle.
+  */
   await page.mouse.move(
     to.x + to.width / 2,
-    side === 'before' ? to.y + 2 : to.y + to.height - 2,
+    side === 'before' ? to.y + 2 : to.y + to.height / 2,
     { steps: 12 },
   )
   await beforeDrop?.()
@@ -218,6 +224,51 @@ test.describe('journal · layout and state', () => {
     await expect(
       page.getByRole('checkbox', { name: 'Check “Return the brass lantern”' }),
     ).not.toBeChecked()
+  })
+
+  test('a short carry swaps rows both ways, wherever the row is grabbed', async ({
+    page,
+  }) => {
+    await gotoJournal(page)
+
+    const rows = page.getByRole('list', { name: 'Tasks' }).getByRole('listitem')
+    const box = async (index: number) => {
+      const rect = await rows.nth(index).boundingBox()
+      expect(rect).not.toBeNull()
+      return rect ?? { x: 0, y: 0, width: 0, height: 0 }
+    }
+
+    /* Drags from `grab` px below the row's top to `y`, then releases. */
+    const carry = async (index: number, grab: number, y: number) => {
+      const from = await box(index)
+      const x = from.x + from.width / 2
+      await page.mouse.move(x, from.y + grab)
+      await page.mouse.down()
+      await page.mouse.move(x, y, { steps: 12 })
+      await page.mouse.up()
+    }
+
+    /*
+      The drop zone is measured on the floating slip and not on the pointer,
+      so the same short carry works from the middle of the row, from its very
+      top, and upwards — the three gestures that used to need most of a row.
+    */
+    const first = await box(0)
+    const second = await box(1)
+
+    /* Down, grabbed at the top: a third of the way into the next row. */
+    await carry(0, 6, second.y + second.height / 3)
+    expect(await taskOrder(page)).toEqual([
+      SEED_ORDER[1],
+      SEED_ORDER[0],
+      SEED_ORDER[2],
+      SEED_ORDER[3],
+      SEED_ORDER[4],
+    ])
+
+    /* Back up, grabbed at the bottom: a third up from the row above's foot. */
+    await carry(1, second.height - 6, first.y + first.height * 0.66)
+    expect(await taskOrder(page)).toEqual(SEED_ORDER)
   })
 
   test('a task can be reordered with the arrow keys alone', async ({ page }) => {
